@@ -1,0 +1,16 @@
+# Environment notebook + aplikasi Streamlit.
+# Python 3.12 (TensorFlow belum mendukung 3.13/3.14). Di laptop ini: .venv (Python 3.12.10).
+# Model terbaik (ResNet-50) butuh TensorFlow. Versi di bawah = versi saat model dilatih
+# (lihat "versions" di saved_models/model_config.json); scikit-learn & numpy WAJIB sama persis.
+scikit-learn==1.9.1
+scikit-image==0.26.0
+numpy==2.5.5
+pillow==13.0.0
+joblib==1.6.0
+pandas==3.1.1
+tensorflow==2.21.0
+streamlit==1.67.0
+
+# Hanya untuk menjalankan notebook
+matplotlib==3.11.2
+ipykernel
