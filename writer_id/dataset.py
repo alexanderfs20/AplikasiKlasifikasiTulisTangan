@@ -1,18 +1,3 @@
-"""Pembaca dataset MLD berdasarkan ISI file, bukan nama file.
-
-Struktur: <root>/<ID_PENULIS>/<gambar>. Nama file bebas (`535250028-1.jpg`,
-`535250032_1.jpg.jpeg`, `A535250049_1.jpg` semuanya sah). Aturan:
-
-  1. ekstensi keluarga JPEG (.jpg / .jpeg / .jpe / .jfif) DAN isi benar-benar JPEG
-  2. bukan foto kertas penuh: dibuang jika tinggi >= PAGE_MIN_HEIGHT px dan berbentuk
-     potret (tinggi > lebar). Potongan kalimat di dataset tingginya <= ~900 px.
-  3. duplikat byte-identik dalam satu penulis -> disimpan satu (nama terpendek);
-     duplikat lintas penulis -> semua dibuang (label tidak jelas)
-  4. subfolder & file lain diabaikan
-
-Urutan baris deterministik (penulis lalu nama file, terurut) sehingga split
-dengan seed yang sama selalu menghasilkan pembagian yang sama.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -28,11 +13,6 @@ PAGE_MIN_HEIGHT = 1000
 
 
 def scan_dataset(root: str | Path) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Kembalikan (data, laporan).
-
-    data    : kolom path, label — gambar yang dipakai
-    laporan : kolom label, file, status, width, height, note — SEMUA entri beserta alasannya
-    """
     root = Path(root)
     entries = []                                       
     for writer in sorted(os.listdir(root)):

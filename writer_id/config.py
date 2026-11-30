@@ -1,8 +1,3 @@
-"""Konstanta yang WAJIB sama dengan notebook `KlasifikasiDataCitra_Kel14.ipynb`.
-
-Jangan ubah nilai di sini tanpa melatih ulang model. Setiap nilai diberi
-referensi sel notebook asalnya.
-"""
 from __future__ import annotations
 
 import os
@@ -71,7 +66,6 @@ DEFAULT_MODEL = "svm"
 
 
 def preprocessing_spec() -> dict:
-    """Spesifikasi preprocessing dalam bentuk JSON-able (disimpan ke model_config.json)."""
     return {
         "glcm": {
             "read": "skimage.io.imread(as_gray=True)  # RGBA->rgba2rgb, RGB->rgb2gray, float 0..1",

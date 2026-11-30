@@ -1,12 +1,3 @@
-"""Preprocessing yang identik dengan notebook.
-
-Semua fungsi menerima `source` dalam bentuk apa pun yang lazim di Streamlit:
-- path (str / pathlib.Path)
-- bytes / bytearray
-- file-like (mis. `st.file_uploader(...)` -> UploadedFile, io.BytesIO)
-- PIL.Image.Image
-- numpy.ndarray (uint8, HxW / HxWx3 / HxWx4, urutan RGB)
-"""
 from __future__ import annotations
 
 import io
@@ -27,7 +18,6 @@ ImageSource = Union[str, Path, bytes, bytearray, Image.Image, np.ndarray, Any]
 
                                                                                  
 def read_bytes(source: ImageSource) -> bytes | None:
-    """Ambil byte mentah file gambar jika source berupa file/bytes; None untuk PIL/ndarray."""
     if isinstance(source, (bytes, bytearray)):
         return bytes(source)
     if isinstance(source, (str, Path)):
@@ -42,7 +32,6 @@ def read_bytes(source: ImageSource) -> bytes | None:
 
 
 def _pil_to_array(img: Image.Image) -> np.ndarray:
-    """Konversi PIL -> ndarray seperti plugin imageio/pillow yang dipakai skimage.io.imread."""
     if img.mode == "P":
         img = img.convert("RGBA" if "transparency" in img.info else "RGB")
     elif img.mode == "LA":
@@ -55,7 +44,6 @@ def _pil_to_array(img: Image.Image) -> np.ndarray:
 
 
 def load_array(source: ImageSource) -> np.ndarray:
-    """Baca gambar menjadi ndarray mentah (uint8), setara `skimage.io.imread(path)`."""
     if isinstance(source, np.ndarray):
         return source
     if isinstance(source, Image.Image):
@@ -69,7 +57,6 @@ def load_array(source: ImageSource) -> np.ndarray:
 
 
 def to_gray(arr: np.ndarray) -> np.ndarray:
-    """Logika `as_gray=True` milik skimage.io.imread (notebook sel [16])."""
     if arr.ndim > 2:
         if arr.shape[-1] not in (3, 4) and arr.shape[-3] in (3, 4):                  
             arr = np.moveaxis(arr, -3, -1)
@@ -81,13 +68,11 @@ def to_gray(arr: np.ndarray) -> np.ndarray:
 
                                                                                    
 def glcm_image(source: ImageSource) -> np.ndarray:
-    """Gambar grayscale uint8 ukuran (64, 768) yang menjadi input GLCM. Berguna untuk preview."""
     gray = to_gray(load_array(source))
     return img_as_ubyte(resize(gray, config.GLCM_SHAPE, anti_aliasing=True))
 
 
 def glcm_features(source: ImageSource) -> np.ndarray:
-    """Vektor fitur 72-dim, identik dengan `glcm_features(path)` di notebook sel [16]."""
     img = glcm_image(source)
     glcm = graycomatrix(
         img,
@@ -102,10 +87,6 @@ def glcm_features(source: ImageSource) -> np.ndarray:
 
                                                                                      
 def cnn_input(source: ImageSource, preprocess: str) -> np.ndarray:
-    """Tensor (1, 64, 768, 3) siap masuk model Keras, identik dengan `load_img` + preprocess sel [22].
-
-    Butuh tensorflow (diimpor lazy supaya deployment SVM tidak butuh TF).
-    """
     import tensorflow as tf
 
     data = read_bytes(source)

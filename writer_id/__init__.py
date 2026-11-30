@@ -1,10 +1,3 @@
-"""Paket inferensi identifikasi penulis tulisan tangan (Kelompok 17).
-
-Tidak bergantung pada Streamlit. Aplikasi apa pun cukup:
-
-    from writer_id import get_predictor
-    hasil = get_predictor().predict(gambar)   # gambar: path / bytes / UploadedFile / PIL / ndarray
-"""
 from . import config
 from .predictor import (
     ArtifactMissingError,

@@ -1,8 +1,3 @@
-"""Satu-satunya pintu masuk yang perlu dipanggil oleh aplikasi Streamlit.
-
-    from writer_id import get_predictor
-    result = get_predictor().predict(uploaded_file)
-"""
 from __future__ import annotations
 
 import json
@@ -18,7 +13,7 @@ from .preprocessing import ImageSource, cnn_input, glcm_features
 
 
 class ArtifactMissingError(FileNotFoundError):
-    """Artefak model belum ada di folder saved_models/."""
+    pass
 
 
 def _softmax(z: np.ndarray) -> np.ndarray:
@@ -28,7 +23,6 @@ def _softmax(z: np.ndarray) -> np.ndarray:
 
 
 class WriterPredictor:
-    """Prediksi ID penulis dari gambar tulisan tangan."""
 
     def __init__(self, model_name: str | None = None, model_dir: str | Path | None = None):
         self.model_dir = Path(model_dir) if model_dir else config.MODEL_DIR
@@ -100,7 +94,6 @@ class WriterPredictor:
         return self.spec["display_name"]
 
     def predict_proba(self, image: ImageSource) -> tuple[int, np.ndarray]:
-        """Kembalikan (indeks kelas prediksi, vektor probabilitas panjang n_kelas)."""
         if self.spec["kind"] == "glcm":
             x = glcm_features(image)[None, :]
             if self.scaler is not None:
@@ -121,7 +114,6 @@ class WriterPredictor:
         return int(np.argmax(proba)), proba
 
     def predict(self, image: ImageSource, top_k: int = 5) -> dict:
-        """Hasil prediksi untuk app.py."""
         idx, proba = self.predict_proba(image)
         order = [int(i) for i in np.argsort(proba)[::-1]]
         order = [idx] + [i for i in order if i != idx]                                           
@@ -140,7 +132,6 @@ class WriterPredictor:
 
                                                                                  
 def available_models(model_dir: str | Path | None = None) -> list[str]:
-    """Model yang file-nya sudah ada di saved_models/ (untuk dropdown pilihan model)."""
     d = Path(model_dir) if model_dir else config.MODEL_DIR
     if not (d / config.FILES["label_encoder"]).exists():
         return []
@@ -153,7 +144,6 @@ def available_models(model_dir: str | Path | None = None) -> list[str]:
 
 
 def best_model_name(model_dir: str | Path | None = None) -> str:
-    """Nama model terbaik menurut notebook ("best_model" di model_config.json)."""
     p = (Path(model_dir) if model_dir else config.MODEL_DIR) / config.FILES["config"]
     if p.exists():
         return json.loads(p.read_text(encoding="utf-8")).get("best_model", config.DEFAULT_MODEL)
@@ -162,12 +152,10 @@ def best_model_name(model_dir: str | Path | None = None) -> str:
 
 @lru_cache(maxsize=None)
 def get_predictor(model_name: str | None = None, model_dir: str | None = None) -> WriterPredictor:
-    """Predictor ter-cache (model hanya dimuat sekali per proses, aman untuk rerun Streamlit)."""
     return WriterPredictor(model_name=model_name, model_dir=model_dir)
 
 
 def load_summary(model_dir: str | Path | None = None):
-    """Tabel perbandingan model (summary.csv dari notebook) sebagai pandas.DataFrame, atau None."""
     p = (Path(model_dir) if model_dir else config.MODEL_DIR) / config.FILES["summary"]
     if not p.exists():
         return None

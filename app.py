@@ -1,9 +1,3 @@
-"""Antarmuka Streamlit untuk klasifikasi penulis tulisan tangan.
-
-Model, label, dan preprocessing diambil dari paket `writer_id`, yang identik dengan
-notebook `KlasifikasiDataCitra_Kel14.ipynb` (model dari folder `saved_models/`).
-"""
-
 from pathlib import Path
 
 import streamlit as st
@@ -16,18 +10,15 @@ ROOT = Path(__file__).resolve().parent
 
 @st.cache_resource
 def load_predictor(model_name: str):
-    """Memuat model + label sekali saja (ter-cache selama aplikasi berjalan)."""
     return get_predictor(model_name)
 
 
 def input_size_text(predictor) -> str:
-    """Ukuran input model, sama dengan notebook: 64 × 768 (tinggi × lebar)."""
     height, width = config.CNN_IMG_SIZE if predictor.spec["kind"] == "keras" else config.GLCM_SHAPE
     return f"{height} × {width} piksel (tinggi × lebar)"
 
 
 def path_label(path: Path) -> str:
-    """Menghasilkan path singkat dengan pemisah / agar mudah dibaca."""
     return path.relative_to(ROOT).as_posix()
 
 
